@@ -2,9 +2,11 @@ let red = document.querySelector(".red");
 let blue = document.querySelector(".blue");
 let yellow = document.querySelector(".yellow");
 let green = document.querySelector(".green");
+
 let body = document.querySelector("body");
 let startAgain = document.querySelector("#startAgain");
 let levelHeading = document.querySelector("#level");
+
 let level = 0;
 let isStarted = false;
 
@@ -12,153 +14,85 @@ let gameSequence = [];
 let userSequence = [];
 
 document.addEventListener("keypress", function () {
-  if (level == 0) {
-    let randomColor = getRandomColor();
-    console.log(randomColor);
-    if (randomColor == 1) {
-      gameSequence.push(1);
-      red.classList.add("glow");
-      setTimeout(() => {
-        red.classList.remove("glow");
-      }, 200);
-    } else if (randomColor == 2) {
-      gameSequence.push(2);
-      blue.classList.add("glow");
-      setTimeout(() => {
-        blue.classList.remove("glow");
-      }, 200);
-    } else if (randomColor == 3) {
-      gameSequence.push(3);
-      yellow.classList.add("glow");
-      setTimeout(() => {
-        yellow.classList.remove("glow");
-      }, 200);
-    } else if (randomColor == 4) {
-      gameSequence.push(4);
-      green.classList.add("glow");
-      setTimeout(() => {
-        green.classList.remove("glow");
-      }, 200);
-    }
-
-    level = 1;
+  if (!isStarted) {
     isStarted = true;
-    levelHeading.textContent = `level ${level}`;
-    startAgain.textContent = ``;
+    level = 0;
+    gameSequence = [];
+    userSequence = [];
+
+    startAgain.textContent = "";
+    goToNextLevel();
   }
 });
 
-red.addEventListener("click", function () {
-  if (isStarted) {
-    red.classList.add("clicked");
-    setTimeout(() => {
-      red.classList.remove("clicked");
-    }, 150);
-    userSequence.push(1);
-    console.log(userSequence);
-    check();
-  }
-});
+red.addEventListener("click", () => handleUserClick(1, red));
+blue.addEventListener("click", () => handleUserClick(2, blue));
+yellow.addEventListener("click", () => handleUserClick(3, yellow));
+green.addEventListener("click", () => handleUserClick(4, green));
 
-blue.addEventListener("click", function () {
-  if (isStarted) {
-    blue.classList.add("clicked");
-    setTimeout(() => {
-      blue.classList.remove("clicked");
-    }, 150);
-    userSequence.push(2);
-    console.log(userSequence);
-    check();
-  }
-});
+function handleUserClick(colorNumber, element) {
+  if (!isStarted) return;
 
-yellow.addEventListener("click", function () {
-  if (isStarted) {
-    yellow.classList.add("clicked");
-    setTimeout(() => {
-      yellow.classList.remove("clicked");
-    }, 150);
-    userSequence.push(3);
-    console.log(userSequence);
-    check();
-  }
-});
+  element.classList.add("clicked");
+  setTimeout(() => element.classList.remove("clicked"), 150);
 
-green.addEventListener("click", function () {
-  if (isStarted) {
-    green.classList.add("clicked");
-    setTimeout(() => {
-      green.classList.remove("clicked");
-    }, 150);
-    userSequence.push(4);
-    console.log(userSequence);
-    check();
-  }
-});
+  userSequence.push(colorNumber);
+  check();
+}
 
 function getRandomColor() {
   return Math.floor(Math.random() * 4 + 1);
 }
 
 function goToNextLevel() {
+  userSequence = [];
   level++;
-  levelHeading.textContent = `level ${level}`;
+  levelHeading.textContent = `Level ${level}`;
+
   let randomColor = getRandomColor();
   gameSequence.push(randomColor);
-  if (randomColor == 1) {
-    setTimeout(() => {
-      red.classList.add("glow");
-    }, 200);
 
-    setTimeout(() => {
-      red.classList.remove("glow");
-    }, 600);
-  } else if (randomColor == 2) {
-    setTimeout(() => {
-      blue.classList.add("glow");
-    }, 200);
+  showColor(randomColor);
 
-    setTimeout(() => {
-      blue.classList.remove("glow");
-    }, 600);
-  } else if (randomColor == 3) {
-    setTimeout(() => {
-      yellow.classList.add("glow");
-    }, 200);
+  console.log("Game Sequence:", gameSequence);
+}
 
-    setTimeout(() => {
-      yellow.classList.remove("glow");
-    }, 600);
-  } else if (randomColor == 4) {
-    setTimeout(() => {
-      green.classList.add("glow");
-    }, 200);
+function showColor(color) {
+  let element;
 
-    setTimeout(() => {
-      green.classList.remove("glow");
-    }, 600);
-  }
-  console.log("userSequence: " + gameSequence);
-  console.log("Game seq : " + gameSequence);
+  if (color == 1) element = red;
+  else if (color == 2) element = blue;
+  else if (color == 3) element = yellow;
+  else if (color == 4) element = green;
+
+  element.classList.add("glow");
+  setTimeout(() => element.classList.remove("glow"), 400);
 }
 
 function check() {
-  if (
-    userSequence[userSequence.length - 1] ===
-    gameSequence[userSequence.length - 1]
-  ) {
-    if (userSequence.length == gameSequence.length) {
-      userSequence = [];
-      goToNextLevel();
+  let index = userSequence.length - 1;
+
+  if (userSequence[index] === gameSequence[index]) {
+    // ✅ if user completed full sequence
+    if (userSequence.length === gameSequence.length) {
+      setTimeout(() => {
+        goToNextLevel();
+      }, 600);
     }
   } else {
     body.classList.add("alert");
-    setTimeout(() => {
-      body.classList.remove("alert");
-    }, 300);
-    levelHeading.textContent = `Your Score is: ${level}`;
-    startAgain.textContent = `Press any to stat again..`;
-    level = 0;
-    isStarted = false;
+    setTimeout(() => body.classList.remove("alert"), 300);
+
+    levelHeading.textContent = `Game Over! Score: ${level}`;
+    startAgain.textContent = "Press any key to restart";
+
+    resetGame();
   }
+}
+
+function resetGame() {
+  level = 0;
+  isStarted = false;
+  gameSequence = [];
+  userSequence = [];
 }
